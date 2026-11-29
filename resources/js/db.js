@@ -47,6 +47,7 @@ export function watchData({ initial, onData }) {
     el('authOut').onclick = el('signOutBtn').onclick = () => signOut(auth);
     let unsub = [];
     onAuthStateChanged(auth, user => {
+        console.info('[FuelControl] auth:', user ? user.uid : 'signed out');
         unsub.forEach(f => f());
         unsub = [];
         el('signOutBtn').hidden = !user;
@@ -57,10 +58,14 @@ export function watchData({ initial, onData }) {
         showGate('Načítám data…', true);
         let fleet = null, records = null, seeding = false;
         const emit = () => fleet && records && onData({ ...fleet, records });
-        const onError = e => showGate(e.code === 'permission-denied'
-            ? `Účet ${user.email} nemá přístup. Správce musí ve Firestore vytvořit dokument allowed/${user.uid}.`
-            : 'Chyba databáze: ' + e.message, true);
+        const onError = e => {
+            console.error('[FuelControl] firestore error', e);
+            showGate(e.code === 'permission-denied'
+                ? `Účet ${user.email} nemá přístup. Správce musí ve Firestore vytvořit dokument allowed/${user.uid}.`
+                : 'Chyba databáze: ' + e.message, true);
+        };
         unsub.push(onSnapshot(fleetRef, snap => {
+            console.info('[FuelControl] fleet snapshot: exists=%s fromCache=%s', snap.exists(), snap.metadata.fromCache);
             if (!snap.exists()) {
                 // Empty database: create the (empty) fleet document once.
                 if (!snap.metadata.fromCache && !seeding) { seeding = true; seed(initial()).catch(onError); }
@@ -71,6 +76,7 @@ export function watchData({ initial, onData }) {
             emit();
         }, onError));
         unsub.push(onSnapshot(collection(db, 'records'), snap => {
+            console.info('[FuelControl] records snapshot: %d docs, fromCache=%s', snap.size, snap.metadata.fromCache);
             records = snap.docs.map(d => d.data()).sort((a, b) => a.id - b.id);
             emit();
         }, onError));
