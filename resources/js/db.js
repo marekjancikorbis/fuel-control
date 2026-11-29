@@ -62,7 +62,7 @@ export function watchData({ initial, onData }) {
             : 'Chyba databáze: ' + e.message, true);
         unsub.push(onSnapshot(fleetRef, snap => {
             if (!snap.exists()) {
-                // Empty database: import this browser's old local data (or the demo data) once.
+                // Empty database: create the (empty) fleet document once.
                 if (!snap.metadata.fromCache && !seeding) { seeding = true; seed(initial()).catch(onError); }
                 return;
             }
