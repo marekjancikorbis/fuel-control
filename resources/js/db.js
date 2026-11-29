@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
+import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, onSnapshot, setDoc, writeBatch } from 'firebase/firestore';
 
 // Public web config (not a secret); access is enforced by firestore.rules.
@@ -39,15 +39,80 @@ async function seed({ drivers, vehicles, records }) {
     await setDoc(fleetRef, { drivers, vehicles });
 }
 
-function showGate(msg, signedIn) {
+// mode: 'signin' (forms) | 'loading' | 'pending' (signed in, not approved yet) | 'error'
+function showGate(mode, msg = '') {
     el('authGate').hidden = false;
     el('authMsg').textContent = msg;
-    el('authBtn').hidden = signedIn;
-    el('authOut').hidden = !signedIn;
+    el('authForms').hidden = mode !== 'signin';
+    el('authPending').hidden = mode !== 'pending';
+    el('authOut').hidden = mode === 'signin';
+}
+
+// Username accounts are Firebase email/password accounts under a placeholder domain.
+// shortcut: no password reset by e-mail for username accounts; give users a real e-mail login if that is needed.
+const USER_DOMAIN = 'uzivatel.fuelcontrol.app';
+const toEmail = u => (u.includes('@') ? u : `${u}@${USER_DOMAIN}`).trim().toLowerCase();
+const authErrors = {
+    'auth/invalid-credential': 'Nesprávné jméno nebo heslo.',
+    'auth/invalid-email': 'Neplatné uživatelské jméno nebo e-mail.',
+    'auth/email-already-in-use': 'Toto uživatelské jméno už někdo používá.',
+    'auth/weak-password': 'Heslo musí mít aspoň 6 znaků.',
+    'auth/too-many-requests': 'Příliš mnoho pokusů. Zkuste to za chvíli.',
+    'auth/network-request-failed': 'Chybí připojení k internetu.',
+    'auth/operation-not-allowed': 'Přihlašování heslem není zapnuté (správce: Firebase → Authentication → Email/Password).',
+    'auth/popup-closed-by-user': 'Přihlášení bylo zrušeno.',
+};
+const displayName = u => u.displayName || (u.email || '').replace('@' + USER_DOMAIN, '');
+const authError = e => authErrors[e.code] || 'Přihlášení selhalo: ' + e.message;
+
+function setupAuthForms() {
+    let register = false;
+    const setTab = r => {
+        register = r;
+        el('tabLogin').setAttribute('aria-selected', String(!r));
+        el('tabRegister').setAttribute('aria-selected', String(r));
+        el('authNameField').hidden = el('authPass2Field').hidden = !r;
+        el('authUserLabel').textContent = r ? 'Uživatelské jméno' : 'Uživatelské jméno nebo e-mail';
+        el('authPass').autocomplete = r ? 'new-password' : 'current-password';
+        el('authSubmit').textContent = r ? 'Vytvořit účet' : 'Přihlásit';
+        el('authError').textContent = '';
+    };
+    el('tabLogin').onclick = () => setTab(false);
+    el('tabRegister').onclick = () => setTab(true);
+    el('authForm').onsubmit = async e => {
+        e.preventDefault();
+        const user = el('authUser').value.trim(), pass = el('authPass').value, err = el('authError');
+        err.textContent = '';
+        if (register && !/^[a-z0-9._-]{3,30}$/i.test(user)) return (err.textContent = 'Uživatelské jméno: 3–30 znaků, jen písmena bez diakritiky, číslice, tečka, pomlčka nebo podtržítko.');
+        if (!user || !pass) return (err.textContent = 'Vyplňte jméno i heslo.');
+        if (register && pass !== el('authPass2').value) return (err.textContent = 'Hesla se neshodují.');
+        el('authSubmit').disabled = true;
+        try {
+            if (register) {
+                const cred = await createUserWithEmailAndPassword(auth, toEmail(user), pass);
+                const name = el('authDisplay').value.trim() || user;
+                await updateProfile(cred.user, { displayName: name });
+                el('userName').textContent = name;
+                el('userInitial').textContent = name.charAt(0).toLocaleUpperCase('cs');
+            } else {
+                await signInWithEmailAndPassword(auth, toEmail(user), pass);
+            }
+        } catch (ex) {
+            err.textContent = authError(ex);
+        } finally {
+            el('authSubmit').disabled = false;
+        }
+    };
+    el('authBtn').onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(ex => (el('authError').textContent = authError(ex)));
+    el('authCopy').onclick = async () => {
+        try { await navigator.clipboard.writeText(el('authCode').textContent); el('authCopy').textContent = 'Zkopírováno'; }
+        catch { getSelection().selectAllChildren(el('authCode')); }
+    };
+    el('authRetry').onclick = () => location.reload();
 }
 
 export function watchData({ initial, onData }) {
-    el('authBtn').onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => showGate('Přihlášení selhalo: ' + e.message, false));
+    setupAuthForms();
     el('authOut').onclick = el('signOutBtn').onclick = () => signOut(auth);
     let unsub = [];
     onAuthStateChanged(auth, user => {
@@ -55,18 +120,18 @@ export function watchData({ initial, onData }) {
         unsub.forEach(f => f());
         unsub = [];
         el('signOutBtn').hidden = !user;
-        const name = user?.displayName || user?.email || '';
+        const name = user ? displayName(user) : '';
         el('userName').textContent = name;
         el('userInitial').textContent = name.charAt(0).toLocaleUpperCase('cs');
-        if (!user) return showGate('Přihlaste se účtem Google.', false);
-        showGate('Načítám data…', true);
+        if (!user) return showGate('signin', 'Přihlaste se ke svému účtu.');
+        showGate('loading', 'Načítám data…');
         let fleet = null, records = null, seeding = false;
         const emit = () => fleet && records && onData({ ...fleet, records });
         const onError = e => {
             console.error('[FuelControl] firestore error', e);
-            showGate(e.code === 'permission-denied'
-                ? `Účet ${user.email} nemá přístup. Správce musí ve Firestore vytvořit dokument allowed/${user.uid}.`
-                : 'Chyba databáze: ' + e.message, true);
+            if (e.code !== 'permission-denied') return showGate('error', 'Chyba databáze: ' + e.message);
+            el('authCode').textContent = user.uid;
+            showGate('pending', `Účet ${displayName(user)} zatím čeká na schválení správcem.`);
         };
         unsub.push(onSnapshot(fleetRef, snap => {
             console.info('[FuelControl] fleet snapshot: exists=%s fromCache=%s', snap.exists(), snap.metadata.fromCache);

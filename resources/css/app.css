@@ -245,7 +245,8 @@ td .btn{min-height:36px;padding:6px 14px;margin-left:6px}
 /* ---------- Monthly closure: month stepper + coverage rings ---------- */
 .closure-toolbar{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px 20px;margin-bottom:18px}
 .closure-toolbar .hint{margin:4px 0 0;max-width:52ch}
-.closure-controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px}
+.closure-controls{display:flex;align-items:flex-end;flex-wrap:wrap;gap:10px 14px}
+.closure-filter select{min-width:150px}
 .month-stepper{display:inline-flex;align-items:center;gap:2px;background:var(--sunken);border:1px solid var(--line);border-radius:999px;padding:3px}
 .month-stepper button{width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:999px;background:transparent;color:var(--ink);transition:background-color .15s,transform .1s ease-out}
 .month-stepper button:hover:not(:disabled){background:var(--surface)}
@@ -364,6 +365,23 @@ td .btn{min-height:36px;padding:6px 14px;margin-left:6px}
 .auth-card h1{font:700 2.25rem/1 var(--num);color:var(--ink)}
 .auth-card h1::before{content:"";display:block;width:52px;height:52px;margin:0 auto 14px;border-radius:15px;background:var(--orange) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2318222e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M7 8h4M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3'/%3E%3C/svg%3E") no-repeat center/28px}
 .auth-card p{margin:0;color:var(--ink-2)}
+.auth-card{text-align:left}
+.auth-card h1,#authMsg{text-align:center}
+.segmented{display:grid;grid-template-columns:1fr 1fr;background:#e6e8e2;border-radius:999px;padding:3px;margin:4px 0 6px}
+.segmented button{min-height:40px;border:0;border-radius:999px;background:transparent;font-weight:600;color:var(--ink-2);transition:background-color .2s var(--ease),box-shadow .2s}
+.segmented button[aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px #18222e26}
+.auth-form{display:grid;gap:12px}
+.auth-form .btn,#authBtn,#authRetry,#authOut{width:100%}
+.auth-error{min-height:0;color:var(--red)!important;font-size:.875rem;font-weight:500}
+.auth-error:empty{display:none}
+.auth-or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:.8125rem;margin:14px 0}
+.auth-or::before,.auth-or::after{content:"";flex:1;height:1px;background:var(--line)}
+.auth-pending{display:grid;gap:14px}
+.code-box{display:grid;gap:8px;padding:16px;border-radius:16px;background:var(--sunken);border:1px solid var(--line);text-align:center}
+.code-label{font-size:.8125rem;font-weight:600;color:var(--muted)}
+.code-box code{font:600 1rem/1.35 ui-monospace,SFMono-Regular,Consolas,monospace;word-break:break-all;user-select:all;color:var(--ink)}
+.auth-steps{margin:0;padding-left:20px;display:grid;gap:6px;color:var(--ink-2);font-size:.9375rem}
+.period-toggle{display:none}
 
 /* ---------- Tablet ---------- */
 @media (max-width:1080px){
@@ -420,6 +438,33 @@ td .btn{min-height:36px;padding:6px 14px;margin-left:6px}
   .filter-panel summary,.upload summary{min-height:44px;display:flex;align-items:center}
 }
 @media (max-width:760px){
+  /* phone: one thing at a time; the tab bar already offers "Tankovat" and the sections */
+  .welcome p{display:none}
+  .welcome{padding:2px 0 12px}
+  .welcome h2{font-size:2.25rem}
+  #dashboard .welcome .btn,#history .welcome .btn{display:none}
+  .period-toggle{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:10px 14px;margin:0 0 14px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);font-weight:600;color:var(--ink)}
+  .period-toggle .chev{margin-left:auto;transition:transform .25s var(--ease)}
+  .period-toggle[aria-expanded=true] .chev{transform:rotate(180deg)}
+  #overviewPeriod{display:none}
+  #overviewPeriod.open{display:grid;animation:page-in .25s var(--ease) both}
+  .stats .stat-sub,.stats .stat-arrow{display:none}
+  .stats .stat-icon{width:28px;height:28px;border-radius:8px}
+  .stats .card{padding:14px 14px 16px}
+  .stat-label{font-size:.8125rem}
+  .stats .stat-value{font-size:1.75rem;margin-top:8px}
+  .section-heading{margin:20px 0 10px}
+  .local-switch button{font-size:0;gap:0;padding:6px 12px}
+  .local-switch button .ico{width:18px;height:18px}
+  .card{border-radius:18px;padding:16px}
+  .page h3,.cardhead h3,.section-heading h3{font-size:1.1875rem}
+  .quickitem:not(:last-child){display:none}
+  .closure-toolbar .hint{display:none}
+  .closure-controls{display:grid;grid-template-columns:1fr 1fr;width:100%}
+  .closure-controls .month-stepper,.closure-controls .switch{grid-column:1/-1}
+  .closure-filter{min-width:0}
+  .closure-filter select{min-width:0;width:100%}
+  .closure-legend{font-size:.8125rem;gap:4px 12px}
   .navbtn{font-size:.75rem}
   .navbtn>span.long{display:none}
   .navbtn>span.short{display:inline}

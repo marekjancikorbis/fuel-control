@@ -70,7 +70,6 @@ function syncVehicleFilters(){const y=el('vehicleYear').value,t=el('vehicleTypeF
  el('consType').value=t;el('consMonth').value='';el('consYear').value=y;}
 // month stepper on the dashboard closure card; never past the current month
 function stepClosureMonth(d){const e=el('closureMonth'),[y,m]=(e.value||todayISO().slice(0,7)).split('-').map(Number),v=new Date(Date.UTC(y,m-1+d,1)).toISOString().slice(0,7);if(v>todayISO().slice(0,7))return;e.value=v;renderClosure();}
-let closureSyncedMonth='';
 function changeClosureYear(){const e=document.getElementById('closureMonth');e.value=document.getElementById('closureYear').value+'-'+(e.value.slice(5,7)||'01');renderClosure();}
 function renderConsumption(){
  yearOptions('consYear');
@@ -107,9 +106,6 @@ function openStat(kind){
 function overviewTotals(rs){return {count:rs.length,liters:rs.reduce((a,r)=>a+Number(r.liters),0),cost:rs.reduce((a,r)=>a+Number(r.total),0)};}
 function renderClosure(){
  const input=document.getElementById('closureMonth'), year=document.getElementById('closureYear'), all=document.getElementById('closureAll').checked, host=document.getElementById('closureChart');
- // the closure card follows the dashboard filter: vehicle type, vehicle, and a picked month
- document.getElementById('closureType').value=document.getElementById('overviewType').value;
- const om=document.getElementById('overviewMonth').value;if(om&&om!==closureSyncedMonth){closureSyncedMonth=om;input.value=om;}
  input.disabled=year.disabled=el('closurePrev').disabled=el('closureNext').disabled=all;
  if(!all){renderClosureMonth();return;}
  const selected=input.value||todayISO().slice(0,7), current=todayISO().slice(0,7);
@@ -124,7 +120,7 @@ function renderClosureMonth(){
  syncMonthYear('closureMonth','closureYear'); const m=input.value,lo=Date.parse(m+'-01T00:00:00Z'),hi=Date.UTC(+m.slice(0,4),+m.slice(5,7),1),days=(hi-lo)/86400000;
  const today=Date.parse(todayISO()+"T00:00:00Z"), elapsed=Math.max(0,Math.min(days,(today-lo)/86400000)), future=days-elapsed, finished=today>=hi;
  const labels=['Uzavřeno','Uzavřeno s odhadem','Částečně uzavřeno','Neuzavřeno'],colors=['var(--green)','var(--blue)','var(--amber)','var(--red)'];
- fillVehicleFilter('closureVehicle','closureType');const filter=document.getElementById('closureVehicle'),ov=document.getElementById('overviewVehicle').value;filter.value=[...filter.options].some(o=>o.value===ov)?ov:'';el('closureNext').disabled=m>=todayISO().slice(0,7);
+ fillVehicleFilter('closureVehicle','closureType');const filter=document.getElementById('closureVehicle');el('closureNext').disabled=m>=todayISO().slice(0,7);
  const descriptions=['HOTOVO – celý měsíc bez odhadovaného rozdělení.','HOTOVO S ODHADEM – celý měsíc pokrytý, část rozdělena mezi měsíce.','ČÁSTEČNĚ HOTOVO – část spotřeby známe, zbytek zatím chybí.','NEHOTOVO – zatím nemáme žádný vypočitatelný interval v měsíci.'];
  const data=vehicles.filter(v=>matchesType(v.plate,"closureType")&&(!filter.value||v.plate===filter.value)).map(v=>{const c=consumption(v.plate,records,m),pct=Math.min(100,100*c.covered/(hi-lo)),status=finished&&pct>=99.999?(c.estimated?1:0):c.average!==null?2:3;return {v,c,pct,status};});
  const counts=labels.map((_,i)=>data.filter(x=>x.status===i).length),closed=counts[0]+counts[1],n=data.length;
