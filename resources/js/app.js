@@ -246,6 +246,8 @@ watchData({
  onData:d=>{drivers=normalizeDrivers(d.drivers);vehicles=normalizeVehicles(d.vehicles);records=d.records.filter(r=>/^\d{4}-\d{2}-\d{2}$/.test(r.date));render();}
 });
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js');
+// Installed app (PWA) only: no pinch or double-tap zoom. The website in a normal browser keeps zoom for accessibility.
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone){document.querySelector('meta[name=viewport]').content='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no';document.documentElement.classList.add('standalone');addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});}
 let lastCalendarDay=todayISO();setInterval(()=>{if(todayISO()!==lastCalendarDay){lastCalendarDay=todayISO();render();}},30000);
 
 // inline onclick handlers in the markup need these on window (ES modules don't leak globals)

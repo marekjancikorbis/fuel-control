@@ -23,6 +23,9 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
+/* installed app: allow scrolling but not pinch zoom (Chrome/Android ignore user-scalable alone) */
+html.standalone,html.standalone body{touch-action:pan-x pan-y}
+button,a,input,select,label,summary{touch-action:manipulation}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 1rem/1.5 'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
