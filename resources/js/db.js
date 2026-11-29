@@ -13,7 +13,11 @@ const app = initializeApp({
 });
 const auth = getAuth(app);
 // Local cache keeps the app usable offline; writes sync when back online.
-const db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
+// Long polling: some extensions/antivirus/proxies hold back Firestore's streaming connection, leaving the app stuck on cached data.
+const db = initializeFirestore(app, {
+    localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+    experimentalForceLongPolling: true,
+});
 const fleetRef = doc(db, 'fleet', 'main');
 const el = id => document.getElementById(id);
 
