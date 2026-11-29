@@ -5,11 +5,26 @@ service cloud.firestore {
     function allowed() {
       return request.auth != null && exists(/databases/$(database)/documents/allowed/$(request.auth.uid));
     }
+    function shortText(v) {
+      return v is string && v.size() <= 200;
+    }
+    function validRecord(r) {
+      return r.id is int
+        && r.date is string && r.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && r.liters is number && r.km is number && r.total is number
+        && r.uta in ['Ano', 'Ne', 'Neznámé'] && r.full in ['Ano', 'Ne', 'Neznámé']
+        && shortText(r.plate) && shortText(r.driver) 
+        && shortText(r.get('country', ''))
+        && shortText(r.get('station', '')) && shortText(r.get('note', ''));
+    }
     match /fleet/{doc} {
-      allow read, write: if allowed();
+      allow read: if allowed();
+      allow write: if allowed() && request.resource.data.drivers is list && request.resource.data.vehicles is list;
     }
     match /records/{id} {
-      allow read, write: if allowed();
+      allow read: if allowed();
+      allow create, update: if allowed() && validRecord(request.resource.data) && id == string(request.resource.data.id);
+      allow delete: if allowed();
     }
   }
 }

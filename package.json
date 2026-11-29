@@ -3,9 +3,9 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "vite build",
+        "build": "node scripts/copy-tesseract.mjs && vite build",
         "dev": "vite",
-        "export": "vite build && php artisan app:export"
+        "export": "npm run build && php artisan app:export"
     },
     "devDependencies": {
         "concurrently": "^10.0.3",
@@ -16,6 +16,9 @@
         "@laravel/multiplex": "^0.4.1"
     },
     "dependencies": {
-        "firebase": "^13.4.0"
+        "@tesseract.js-data/ces": "^1.0.0",
+        "@tesseract.js-data/eng": "^1.0.0",
+        "firebase": "^13.4.0",
+        "tesseract.js": "^7.0.0"
     }
 }
