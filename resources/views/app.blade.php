@@ -132,11 +132,12 @@
     <form id="vehicleEditForm">
      <div class="formgrid">
       <div class="field"><label for="vehPlate">SPZ *</label><input id="vehPlate" required maxlength="12" autocomplete="off" placeholder="Např. 1AB 2345"><span id="vehPlateHint" class="hint" hidden>SPZ nelze změnit – odkazují na ni záznamy tankování.</span></div>
+      <div class="field"><label for="vehName">Jméno (nepovinné)</label><input id="vehName" maxlength="40" autocomplete="off" placeholder="Např. Bílá dodávka, Autobus 2"></div>
       <div class="field"><label for="vehModel">Značka a model (nepovinné)</label><input id="vehModel" maxlength="60" autocomplete="off" placeholder="Např. Ford Transit"></div>
       <div class="field"><label for="vehType">Typ vozidla</label><select id="vehType"><option>Autobus</option><option>Kamion</option><option>Osobní automobil</option><option>Dodávka</option><option>Nezařazeno</option></select></div>
       <div class="field"><label for="vehCapacity">Objem nádrže v litrech (nepovinné)</label><input id="vehCapacity" type="number" min="1" step="0.1" placeholder="Např. 80"></div>
      </div>
-     <div class="formactions"><button type="button" class="btn secondary" onclick="showPage('vehicles')">Zrušit</button><button type="submit" class="btn">Uložit vozidlo</button></div>
+     <div class="formactions"><button type="button" class="btn danger" id="vehDelete" hidden>Smazat vozidlo</button><button type="button" class="btn secondary" onclick="showPage('vehicles')">Zrušit</button><button type="submit" class="btn">Uložit vozidlo</button></div>
     </form>
    </div>
   </section>
