@@ -28,3 +28,6 @@ Thumbs.db
 /dist
 .firebase/
 /public/tesseract
+/.agents/
+/.claude/
+/skills-lock.json
