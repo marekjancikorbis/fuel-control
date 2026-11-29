@@ -1,0 +1,75 @@
+import { initializeApp } from 'firebase/app';
+import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, onSnapshot, setDoc, writeBatch } from 'firebase/firestore';
+
+// Public web config (not a secret); access is enforced by firestore.rules.
+const app = initializeApp({
+    apiKey: 'AIzaSyCWhDFUQHVVNNlcugO6Rk_K3b8FXYoKF-I',
+    authDomain: 'fuel-control-jt473.firebaseapp.com',
+    projectId: 'fuel-control-jt473',
+    storageBucket: 'fuel-control-jt473.firebasestorage.app',
+    messagingSenderId: '1071214556038',
+    appId: '1:1071214556038:web:99ad50b2d2f4d400757207',
+});
+const auth = getAuth(app);
+// Local cache keeps the app usable offline; writes sync when back online.
+const db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
+const fleetRef = doc(db, 'fleet', 'main');
+const el = id => document.getElementById(id);
+
+function fail(e) {
+    console.error(e);
+    alert('Uložení do databáze selhalo: ' + e.message);
+}
+
+export const saveFleet = ({ drivers, vehicles }) => setDoc(fleetRef, { drivers, vehicles }).catch(fail);
+export const saveRecord = r => setDoc(doc(db, 'records', String(r.id)), r).catch(fail);
+
+async function seed({ drivers, vehicles, records }) {
+    // Firestore batches are capped at 500 writes.
+    for (let i = 0; i < records.length; i += 450) {
+        const b = writeBatch(db);
+        records.slice(i, i + 450).forEach(r => b.set(doc(db, 'records', String(r.id)), r));
+        await b.commit();
+    }
+    await setDoc(fleetRef, { drivers, vehicles });
+}
+
+function showGate(msg, signedIn) {
+    el('authGate').hidden = false;
+    el('authMsg').textContent = msg;
+    el('authBtn').hidden = signedIn;
+    el('authOut').hidden = !signedIn;
+}
+
+export function watchData({ initial, onData }) {
+    el('authBtn').onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => showGate('Přihlášení selhalo: ' + e.message, false));
+    el('authOut').onclick = el('signOutBtn').onclick = () => signOut(auth);
+    let unsub = [];
+    onAuthStateChanged(auth, user => {
+        unsub.forEach(f => f());
+        unsub = [];
+        el('signOutBtn').hidden = !user;
+        if (!user) return showGate('Přihlaste se účtem Google.', false);
+        showGate('Načítám data…', true);
+        let fleet = null, records = null, seeding = false;
+        const emit = () => fleet && records && onData({ ...fleet, records });
+        const onError = e => showGate(e.code === 'permission-denied'
+            ? `Účet ${user.email} nemá přístup. Správce musí ve Firestore vytvořit dokument allowed/${user.uid}.`
+            : 'Chyba databáze: ' + e.message, true);
+        unsub.push(onSnapshot(fleetRef, snap => {
+            if (!snap.exists()) {
+                // Empty database: import this browser's old local data (or the demo data) once.
+                if (!snap.metadata.fromCache && !seeding) { seeding = true; seed(initial()).catch(onError); }
+                return;
+            }
+            el('authGate').hidden = true;
+            fleet = snap.data();
+            emit();
+        }, onError));
+        unsub.push(onSnapshot(collection(db, 'records'), snap => {
+            records = snap.docs.map(d => d.data()).sort((a, b) => a.id - b.id);
+            emit();
+        }, onError));
+    });
+}

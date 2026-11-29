@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Only signed-in users listed in /allowed/{uid} (added by hand in the Firebase console) can use the data.
+    function allowed() {
+      return request.auth != null && exists(/databases/$(database)/documents/allowed/$(request.auth.uid));
+    }
+    match /fleet/{doc} {
+      allow read, write: if allowed();
+    }
+    match /records/{id} {
+      allow read, write: if allowed();
+    }
+  }
+}

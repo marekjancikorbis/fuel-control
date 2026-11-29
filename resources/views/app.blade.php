@@ -8,6 +8,7 @@
 </head>
 <body>
 @verbatim
+<div id="authGate" class="auth-gate"><div class="auth-card"><h1>FuelControl</h1><p id="authMsg">Načítám…</p><button type="button" id="authBtn" class="btn" hidden>Přihlásit přes Google</button><button type="button" id="authOut" class="btn secondary" hidden>Odhlásit</button></div></div>
 <dialog id="statDetail" class="stat-detail"><div class="cardhead"><h2 id="statDetailTitle"></h2><button class="btn secondary" onclick="document.getElementById('statDetail').close()">Zavřít ×</button></div><p id="statDetailPeriod" class="hint"></p><div id="statDetailBody" class="tablewrap"></div><button class="btn" style="margin-top:16px" onclick="document.getElementById('statDetail').close();openStat('count')">Zobrazit jednotlivá tankování</button></dialog>
 <div class="shell">
 <aside>
@@ -20,7 +21,8 @@
   <button class="navbtn" data-page="vehicles"><span>▣</span>Vozidla</button>
   <button class="navbtn" data-page="export"><span>⇩</span>Export dat</button>
  </nav>
- <div class="aside-note"><b>Testovací prostředí</b><br>Data jsou uložena pouze v tomto prohlížeči. Nezadávejte skutečné firemní ani osobní údaje.</div>
+ <button type="button" id="signOutBtn" class="navbtn" hidden><span>⎋</span>Odhlásit</button>
+ <div class="aside-note"><b>Testovací prostředí</b><br>Data jsou uložena v cloudové databázi Firestore. Nezadávejte skutečné firemní ani osobní údaje.</div>
 </aside>
 <main>
  <header class="topbar"><div class="nav-heading"><div class="nav-arrows"><button type="button" id="navBack" onclick="navigateStep(-1)" title="Zpět" aria-label="Zpět" disabled>←</button><button type="button" id="navForward" onclick="navigateStep(1)" title="Vpřed" aria-label="Vpřed" disabled>→</button></div><div class="company-heading"><div class="company-name">JANCIK <span>transport</span></div><h1 id="pageTitle">Přehled</h1></div></div><div class="top-right"><span class="demo">DEMO · FIKTIVNÍ DATA</span><div class="userpill"><div class="avatar">D</div><span>Demo správce</span></div></div></header>
