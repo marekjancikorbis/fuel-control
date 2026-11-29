@@ -45,7 +45,6 @@ nav{display:grid;gap:2px}
 .navbtn:hover{background:#ffffff0f;color:#fff}
 .navbtn:active{background:#ffffff1a}
 .navbtn.active{background:#ffffff14;color:#fff}
-.navbtn.active::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--orange)}
 .navbtn.active .ico{color:var(--orange)}
 
 main{min-width:0}
@@ -305,7 +304,6 @@ td .btn{min-height:36px;padding:6px 14px;margin-left:6px}
   .brand{padding:0}.brand>div:last-child{display:none}
   .navbtn{justify-content:center;padding:12px;width:52px}
   .navbtn>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-  .navbtn.active::before{left:-10px}
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .grid2{grid-template-columns:1fr}
   .trend-grid{grid-template-columns:1fr}
@@ -321,7 +319,6 @@ td .btn{min-height:36px;padding:6px 14px;margin-left:6px}
   .navbtn{flex-direction:column;gap:3px;width:auto;min-height:52px;padding:6px 2px;font-size:.6875rem;font-weight:600;justify-content:center;text-align:center}
   .navbtn>span{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:nowrap;max-width:100%;text-overflow:ellipsis;overflow:hidden}
   .navbtn.active{background:transparent}
-  .navbtn.active::before{display:none}
   .nav-new{order:0}
   .navbtn .ico{height:30px;padding:5px 0;width:24px}
   .nav-new .ico{width:48px;height:30px;padding:5px 14px;border-radius:999px;background:var(--orange);color:var(--ink)!important;box-sizing:border-box}
