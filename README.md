@@ -3,7 +3,7 @@
 Fuel log for the JANCIK transport fleet (Czech UI). Laravel + Vite app, exported to static files and served by Firebase Hosting as an installable PWA.
 
 - **Data:** Cloud Firestore (`fleet/main` = drivers + vehicles, `records/{id}` = fill-ups). Rules in `firestore.rules`.
-- **Access:** Google sign-in. A user gets access only after an admin creates a document `allowed/<uid>` in the Firestore console (the app shows the UID after sign-in).
+- **Access:** Google sign-in. A user gets access only after an admin creates a document `allowed/<uid>` in the Firestore console (the app shows the UID after sign-in). Step-by-step: [ACCESS.md](ACCESS.md).
 - **Receipt scan:** free in-browser OCR (tesseract.js, Czech + English), self-hosted from npm by `scripts/copy-tesseract.mjs`.
 
 ## Develop
