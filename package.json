@@ -5,10 +5,12 @@
     "scripts": {
         "build": "node scripts/copy-tesseract.mjs && vite build",
         "dev": "vite",
-        "export": "npm run build && php artisan app:export"
+        "export": "npm run build && php artisan app:export",
+        "mockup": "node scripts/copy-tesseract.mjs && cross-env MOCKUP=1 vite build && php artisan app:export"
     },
     "devDependencies": {
         "concurrently": "^10.0.3",
+        "cross-env": "^10.1.0",
         "laravel-vite-plugin": "^3.1",
         "vite": "^8.0.0"
     },
@@ -16,6 +18,8 @@
         "@laravel/multiplex": "^0.4.1"
     },
     "dependencies": {
+        "@fontsource/barlow": "^5.3.0",
+        "@fontsource/barlow-condensed": "^5.3.0",
         "@tesseract.js-data/ces": "^1.0.0",
         "@tesseract.js-data/eng": "^1.0.0",
         "firebase": "^13.4.0",
