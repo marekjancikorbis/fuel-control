@@ -50,6 +50,9 @@ export function watchData({ initial, onData }) {
         unsub.forEach(f => f());
         unsub = [];
         el('signOutBtn').hidden = !user;
+        const name = user?.displayName || user?.email || '';
+        el('userName').textContent = name;
+        el('userInitial').textContent = name.charAt(0).toLocaleUpperCase('cs');
         if (!user) return showGate('Přihlaste se účtem Google.', false);
         showGate('Načítám data…', true);
         let fleet = null, records = null, seeding = false;

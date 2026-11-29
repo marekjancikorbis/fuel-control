@@ -28,7 +28,7 @@
  <div class="aside-note"><b>Testovací prostředí</b><br>Data jsou uložena v cloudové databázi Firestore. Nezadávejte skutečné firemní ani osobní údaje.</div>
 </aside>
 <main>
- <header class="topbar"><div class="nav-heading"><div class="nav-arrows"><button type="button" id="navBack" onclick="navigateStep(-1)" title="Zpět" aria-label="Zpět" disabled>←</button><button type="button" id="navForward" onclick="navigateStep(1)" title="Vpřed" aria-label="Vpřed" disabled>→</button></div><div class="company-heading"><div class="company-name">JANCIK <span>transport</span></div><h1 id="pageTitle">Přehled</h1></div></div><div class="top-right"><span class="demo">DEMO · FIKTIVNÍ DATA</span><div class="userpill"><div class="avatar">D</div><span>Demo správce</span></div></div></header>
+ <header class="topbar"><div class="nav-heading"><div class="nav-arrows"><button type="button" id="navBack" onclick="navigateStep(-1)" title="Zpět" aria-label="Zpět" disabled>←</button><button type="button" id="navForward" onclick="navigateStep(1)" title="Vpřed" aria-label="Vpřed" disabled>→</button></div><div class="company-heading"><div class="company-name">JANCIK <span>transport</span></div><h1 id="pageTitle">Přehled</h1></div></div><div class="top-right"><div class="userpill"><div class="avatar" id="userInitial" aria-hidden="true"></div><span id="userName"></span></div></div></header>
  <div class="content">
   <section class="page active" id="dashboard">
    <div class="welcome"><div><h2>Dobrý den 👋</h2><p>Tady je souhrn testovací evidence tankování.</p></div><button class="btn" onclick="showPage('new')">＋ Přidat tankování</button></div>
