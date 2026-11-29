@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#173b5e">
+<title>JANCIK transport | FuelControl 10.28 – testovací aplikace</title>
+@vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body>
+@verbatim
+<dialog id="statDetail" class="stat-detail"><div class="cardhead"><h2 id="statDetailTitle"></h2><button class="btn secondary" onclick="document.getElementById('statDetail').close()">Zavřít ×</button></div><p id="statDetailPeriod" class="hint"></p><div id="statDetailBody" class="tablewrap"></div><button class="btn" style="margin-top:16px" onclick="document.getElementById('statDetail').close();openStat('count')">Zobrazit jednotlivá tankování</button></dialog>
+<div class="shell">
+<aside>
+ <div class="brand"><div class="brandmark">F</div><div><strong>FuelControl 10.28</strong><small>Evidence tankování</small></div></div>
+ <nav>
+  <button class="navbtn active" data-page="dashboard"><span>▦</span>Přehled</button>
+  <button class="navbtn" data-page="new"><span>＋</span>Nové tankování</button>
+  <button class="navbtn" data-page="history"><span>▤</span>Historie tankování</button>
+  <button class="navbtn" data-page="drivers"><span>♙</span>Řidiči</button>
+  <button class="navbtn" data-page="vehicles"><span>▣</span>Vozidla</button>
+  <button class="navbtn" data-page="export"><span>⇩</span>Export dat</button>
+ </nav>
+ <div class="aside-note"><b>Testovací prostředí</b><br>Data jsou uložena pouze v tomto prohlížeči. Nezadávejte skutečné firemní ani osobní údaje.</div>
+</aside>
+<main>
+ <header class="topbar"><div class="nav-heading"><div class="nav-arrows"><button type="button" id="navBack" onclick="navigateStep(-1)" title="Zpět" aria-label="Zpět" disabled>←</button><button type="button" id="navForward" onclick="navigateStep(1)" title="Vpřed" aria-label="Vpřed" disabled>→</button></div><div class="company-heading"><div class="company-name">JANCIK <span>transport</span></div><h1 id="pageTitle">Přehled</h1></div></div><div class="top-right"><span class="demo">DEMO · FIKTIVNÍ DATA</span><div class="userpill"><div class="avatar">D</div><span>Demo správce</span></div></div></header>
+ <div class="content">
+  <section class="page active" id="dashboard">
+   <div class="welcome"><div><h2>Dobrý den 👋</h2><p>Tady je souhrn testovací evidence tankování.</p></div><button class="btn" onclick="showPage('new')">＋ Přidat tankování</button></div>
+   <div class="card" style="margin-bottom:12px"><div class="cardhead"><h3>Období přehledu tankování</h3></div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><label>Typ vozidla <select id="overviewType" aria-label="Typ vozidla" onchange="renderOverview()"><option value="">Všechny typy</option><option>Autobus</option><option>Kamion</option><option>Osobní automobil</option><option>Dodávka</option><option>Nezařazeno</option></select></label><label>Vozidlo <select id="overviewVehicle" onchange="renderOverview()"></select></label><label>Měsíc a rok <input type="month" id="overviewMonth" onchange="syncMonthYear('overviewMonth','overviewYear');renderOverview()"></label><label>Celý rok <select id="overviewYear" onchange="document.getElementById('overviewMonth').value='';renderOverview()"></select></label><button class="btn secondary" onclick="document.getElementById('overviewMonth').value='';document.getElementById('overviewYear').value='';document.getElementById('overviewVehicle').value='';document.getElementById('overviewType').value='';renderOverview()">Vymazat filtry</button><span id="overviewLabel" class="hint"></span></div></div>
+   <div class="section-heading"><h3>Souhrn provozu</h3><span id="statsSwitch"></span></div><div class="stats">
+    <div class="card stat-link" role="button" tabindex="0" onclick="openStat('count')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openStat('count')}"><span class="stat-icon">▤</span><div class="stat-label">Celkem tankování</div><div class="stat-value" id="statCount">3</div><div class="stat-sub">V evidenci</div><span class="stat-arrow" aria-hidden="true">↗</span></div>
+    <div class="card stat-link" role="button" tabindex="0" onclick="openStat('liters')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openStat('liters')}"><span class="stat-icon">⛽</span><div class="stat-label">Natankováno celkem</div><div class="stat-value" id="statLiters">139,8 l</div><div class="stat-sub">Součet litrů</div><span class="stat-arrow" aria-hidden="true">↗</span></div>
+    <div class="card stat-link" role="button" tabindex="0" onclick="openStat('cost')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openStat('cost')}"><span class="stat-icon"> Kč</span><div class="stat-label">Celkové náklady</div><div class="stat-value" id="statCost">5 348,60 Kč</div><div class="stat-sub">Součet účtenek</div><span class="stat-arrow" aria-hidden="true">↗</span></div>
+    <div class="card stat-link" role="button" tabindex="0" onclick="openStat('cars')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openStat('cars')}"><span class="stat-icon">🚗</span><div class="stat-label">Vozidla v evidenci</div><div class="stat-value" id="statCars">3</div><div class="stat-sub">Fiktivní vozový park</div><span class="stat-arrow" aria-hidden="true">↗</span></div>
+   </div>
+   <div class="card" style="margin-bottom:17px"><div class="cardhead"><h3>Uzavřenost měsíční spotřeby</h3></div><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end"><label style="flex:1;min-width:140px">Měsíc <input type="month" id="closureMonth" onchange="syncMonthYear('closureMonth','closureYear');renderClosure()"></label><label>Rok <select id="closureYear" onchange="changeClosureYear()"></select></label><label>Typ vozidla <select id="closureType" aria-label="Typ vozidla" onchange="renderClosure()"><option value="">Všechny typy</option><option>Autobus</option><option>Kamion</option><option>Osobní automobil</option><option>Dodávka</option><option>Nezařazeno</option></select></label><label style="flex:2;min-width:180px">Vozidlo <select id="closureVehicle" onchange="renderClosure()"></select></label></div><label style="display:flex;align-items:center;gap:7px;margin-top:10px"><input type="checkbox" id="closureAll" style="width:auto" onchange="renderClosure()"> Celé období</label><div id="closureChart" style="margin-top:14px"></div></div><div class="card" style="margin-bottom:17px"><div class="cardhead"><h3>Měsíční souhrn tankování a nákladů</h3></div><div id="overviewMonthly" class="tablewrap"></div></div>
+   <div class="card" style="margin-bottom:17px"><div class="cardhead"><h3>Průměrná spotřeba vozidel</h3><button class="btn secondary" onclick="showPage('vehicles')">Vozidla</button></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0"><label>Období <input type="month" id="consMonth" onchange="syncMonthYear('consMonth','consYear');renderConsumption()"></label><label>Rok <select id="consYear" onchange="document.getElementById('consMonth').value='';renderConsumption()"></select></label><button class="btn secondary" onclick="document.getElementById('consMonth').value='';document.getElementById('consYear').value='';renderConsumption()">Celá historie</button><label>Typ vozidla <select id="consType" aria-label="Typ vozidla" onchange="renderConsumption()"><option value="">Všechny typy</option><option>Autobus</option><option>Kamion</option><option>Osobní automobil</option><option>Dodávka</option><option>Nezařazeno</option></select></label><label>Vozidlo <select id="consVehicle" onchange="renderConsumption()"></select></label></div><div id="consumptionSummary" class="cons-grid"></div><div id="monthlyChart" class="cons-compare"></div><div id="consumptionCompare" class="cons-compare"></div><p class="hint">Interval přes hranici měsíce se rozděluje odhadem podle dní. Nepokryté období není započteno.</p></div>
+   <div class="grid2">
+    <div class="card"><div class="cardhead"><h3>Poslední tankování</h3><button class="btn secondary" onclick="showPage('history')">Zobrazit vše</button></div><div class="tablewrap"><table><thead><tr><th>Datum</th><th>SPZ</th><th>Řidič</th><th>Litry</th><th>Celkem</th></tr></thead><tbody id="recentRows"></tbody></table></div></div>
+    <div class="card"><div class="cardhead"><h3>Rychlý přístup</h3></div><div class="quick">
+     <div class="quickitem"><div class="quickicon">＋</div><div><strong>Zaevidovat tankování</strong><small>Přidat nový záznam do evidence</small></div></div>
+     <div class="quickitem"><div class="quickicon">♙</div><div><strong>Spravovat řidiče</strong><small>Upravit seznam řidičů</small></div></div>
+     <div class="quickitem"><div class="quickicon">⇩</div><div><strong>Stáhnout přehled</strong><small>Exportovat data do CSV</small></div></div>
+    </div></div>
+   </div>
+  </section>
+  <section class="page" id="new">
+   <div class="welcome"><div><h2>Nové tankování</h2><p>Přidejte záznam. Cena za litr a měsíc se dopočítají automaticky.</p></div></div>
+   <div class="card">
+    <div class="upload"><b>📷 Automatické čtení účtenky</b><div class="hint">Nahrajte fotografii a spusťte AI rozpoznání. AI vyžaduje spuštěný místní server a API klíč. Záložní OCR je dostupné bez klíče. Údaje vždy zkontrolujte.</div><input id="receiptFile" type="file" accept="image/*"><div id="fileName" class="hint"></div><img id="receiptPreview" alt="Náhled účtenky" style="display:none;max-height:240px;max-width:100%;margin:12px auto"><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0"><button type="button" class="btn" id="scanBtn" disabled>Rozpoznat pomocí AI</button><button type="button" class="btn secondary" id="ocrBtn">Záložní OCR</button><button type="button" class="btn secondary" id="sampleBtn">Ukázka z účtenky UTA</button></div><div id="scanStatus" role="status" class="hint"></div><details style="text-align:left;margin-top:10px"><summary>Rozpoznaný text / ruční vložení textu</summary><textarea id="receiptText" rows="7" style="width:100%;margin:8px 0" placeholder="Text účtenky"></textarea><button type="button" class="btn light" id="parseBtn">Vyplnit z textu</button></details><div id="scanReview" style="text-align:left;margin-top:10px"></div></div>
+    <form id="fuelForm" style="margin-top:20px">
+     <div class="formgrid">
+      <div class="field"><label for="newType">Typ vozidla (filtr SPZ)</label><select id="newType" aria-label="Typ vozidla" onchange="fillSelects()"><option value="">Všechny typy</option><option>Autobus</option><option>Kamion</option><option>Osobní automobil</option><option>Dodávka</option><option>Nezařazeno</option></select></div><div class="field"><label for="car">SPZ vozidla *</label><select id="car" required></select></div>
+      <div class="field"><label for="driver">Jméno řidiče *</label><select id="driver" required></select></div>
+      <div class="field"><label for="date">Datum tankování *</label><input id="date" type="date" required></div>
+      <div class="field"><label for="liters">Natankováno (l) *</label><input id="liters" type="number" min="0.01" step="0.01" placeholder="Např. 52,40" required></div>
+      <div class="field"><label for="km">Stav tachometru (km) *</label><input id="km" type="number" min="0" step="1" placeholder="Např. 125430" required></div>
+      <div class="field"><label for="full">Plná nádrž? (nepovinné)</label><select id="full"><option value="Neznámé">Neuvedeno</option><option>Ano</option><option>Ne</option></select></div>
+      <div class="field"><label for="total">Celková cena (Kč) *</label><input id="total" type="number" min="0.01" step="0.01" placeholder="Např. 2000" required></div>
+      <div class="field"><label>Cena za litr (automaticky)</label><input id="unitPrice" disabled placeholder="Dopočítá se z ceny a litrů"></div>
+      <div class="field"><label for="uta">UTA karta?</label><select id="uta"><option>Neznámé</option><option>Ano</option><option>Ne</option></select></div>
+      <div class="field"><label for="country">Stát tankování *</label><select id="country" required><option value="">Vyberte stát</option><option>Česká republika</option><option>Slovensko</option><option>Rakousko</option><option>Německo</option><option>Polsko</option><option>Maďarsko</option><option>Jiný / neuvedeno</option></select></div>
+      <div class="field span2"><label for="station">Místo tankování / čerpací stanice (nepovinné)</label><input id="station" placeholder="Např. Brno – čerpací stanice"></div><div class="field span2"><label for="note">Poznámka (nepovinné)</label><input id="note" placeholder="Např. číslo účtenky nebo doplňující informace"></div>
+     </div>
+     <div class="formactions"><button type="button" class="btn secondary" onclick="showPage('dashboard')">Zrušit</button><button type="submit" class="btn">Uložit tankování</button></div>
+    </form>
+   </div>
+  </section>
+  <section class="page" id="history">
+   <div class="welcome"><div><h2>Historie tankování</h2><p>Vyhledávejte a kontrolujte uložené záznamy.</p></div><button class="btn" onclick="showPage('new')">＋ Přidat tankování</button></div>
+   <div class="card"><details class="filter-panel" open><summary>Filtry tankování</summary><div class="filters"><input id="search" placeholder="Hledat SPZ nebo řidiče…"><select id="monthFilter"><option value="">Všechny měsíce</option></select><select id="historyYear" aria-label="Rok"></select><select id="historyType" aria-label="Typ vozidla"><option value="">Všechny typy</option><option>Autobus</option><option>Kamion</option><option>Osobní automobil</option><option>Dodávka</option><option>Nezařazeno</option></select><select id="historyVehicle" aria-label="Vozidlo"></select><select id="historyDriver" aria-label="Řidič"></select><select id="historyFull" aria-label="Plná nádrž"><option value="">Plná nádrž: vše</option><option>Ano</option><option>Ne</option><option value="unknown">Neuvedeno</option></select><select id="historyUta" aria-label="UTA"><option value="">UTA: vše</option><option>Ano</option><option>Ne</option><option value="unknown">Neuvedeno</option></select><select id="historyCountry" aria-label="Stát"></select><button class="btn secondary" onclick="clearHistoryFilters()">Vymazat filtry</button></div></details><div id="historyTotals" class="card" style="margin:12px 0;background:#edf5ff"></div><div class="tablewrap"><table><thead><tr><th>Datum</th><th>SPZ</th><th>Řidič</th><th>Litry</th><th>Stav km</th><th>Plná</th><th>Cena/l</th><th>Celkem</th><th>UTA</th><th>Stát</th><th>Místo / stanice</th><th>Poznámka</th></tr></thead><tbody id="historyRows"></tbody></table></div></div>
+  </section>
+  <section class="page" id="drivers">
+   <div class="welcome"><div><h2>Řidiči</h2><p>Testovací seznam zaměstnanců.</p></div></div>
+   <div class="card"><div class="cardhead"><h3>Seznam řidičů</h3><button class="btn" onclick="addDriver()">＋ Přidat řidiče</button></div><div class="tablewrap"><table><thead><tr><th>Jméno a příjmení</th><th>Stav</th></tr></thead><tbody id="driverRows"></tbody></table></div></div>
+  </section>
+  <section class="page" id="vehicles">
+   <div class="welcome"><div><h2>Vozidla</h2><p>Spotřeba se aktualizuje mezi potvrzenými plnými nádržemi. Zahrnuje i tankování bez údaje o plné nádrži. Kapacity jsou ukázkové a lze je upravit.</p></div><button class="btn" onclick="addVehicle()">＋ Přidat vozidlo</button></div>
+   <div class="card"><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:10px"><label>Rok <select id="vehicleYear" onchange="render()"></select></label><label>Typ vozidla <select id="vehicleTypeFilter" onchange="render()"><option value="">Všechny typy</option><option>Autobus</option><option>Kamion</option><option>Osobní automobil</option><option>Dodávka</option><option>Nezařazeno</option></select></label></div><div class="tablewrap"><table><thead><tr><th>SPZ</th><th>Značka / model</th><th>Typ vozidla</th><th>Nádrž</th><th>Průměrná spotřeba</th><th>Poslední interval</th><th>Stav</th><th>Historie</th></tr></thead><tbody id="vehicleRows"></tbody></table></div></div>
+  </section>
+  <section class="page" id="export">
+   <div class="welcome"><div><h2>Export dat</h2><p>Stáhněte evidenci pro další zpracování.</p></div></div>
+   <div class="card"><h3>Export evidence tankování</h3><p class="muted">Export zahrne záznamy vybraného roku (nebo všechny roky) včetně automaticky vypočítané ceny za litr a měsíce.</p><label>Rok <select id="exportYear"></select></label> <label>Typ vozidla <select id="exportType" aria-label="Typ vozidla" onchange="fillVehicleFilter('exportVehicle','exportType')"><option value="">Všechny typy</option><option>Autobus</option><option>Kamion</option><option>Osobní automobil</option><option>Dodávka</option><option>Nezařazeno</option></select></label> <label>Vozidlo <select id="exportVehicle"></select></label> <button class="btn" onclick="exportCSV()">⇩ Stáhnout CSV pro Excel</button><p class="hint" style="margin-top:15px">V této testovací verzi je dostupný CSV export. PDF a XLSX doplníme v další iteraci.</p></div>
+  </section>
+ </div>
+</main>
+</div><div class="toast" id="toast"></div>
+@endverbatim
+</body>
+</html>
