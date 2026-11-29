@@ -849,6 +849,7 @@ watchData({
  // dates end up in HTML attributes/onclick strings, so drop anything that isn't YYYY-MM-DD
  onData:d=>{drivers=d.drivers;vehicles=normalizeVehicles(d.vehicles);records=d.records.filter(r=>/^\d{4}-\d{2}-\d{2}$/.test(r.date));render();}
 });
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js');
 let lastCalendarDay=todayISO();setInterval(()=>{if(todayISO()!==lastCalendarDay){lastCalendarDay=todayISO();render();}},30000);
 
 // inline onclick handlers in the markup need these on window (ES modules don't leak globals)

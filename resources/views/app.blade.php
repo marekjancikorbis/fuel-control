@@ -4,6 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#173b5e">
 <title>JANCIK transport | FuelControl 10.28 – testovací aplikace</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
 @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
