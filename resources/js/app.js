@@ -67,8 +67,10 @@ function yearOptions(id,all=true,extra=''){
 }
 function syncMonthYear(mid,yid){const m=document.getElementById(mid).value;if(m){yearOptions(yid,yid!=='closureYear',m.slice(0,4));document.getElementById(yid).value=m.slice(0,4);}}
 function syncVehicleFilters(){const y=el('vehicleYear').value,t=el('vehicleTypeFilter').value;
- el('consType').value=t;el('closureType').value=t;el('consMonth').value='';el('consYear').value=y;
- if(y){el('closureYear').value=y;changeClosureYear();}else renderClosure();}
+ el('consType').value=t;el('consMonth').value='';el('consYear').value=y;}
+// month stepper on the dashboard closure card; never past the current month
+function stepClosureMonth(d){const e=el('closureMonth'),[y,m]=(e.value||todayISO().slice(0,7)).split('-').map(Number),v=new Date(Date.UTC(y,m-1+d,1)).toISOString().slice(0,7);if(v>todayISO().slice(0,7))return;e.value=v;renderClosure();}
+let closureSyncedMonth='';
 function changeClosureYear(){const e=document.getElementById('closureMonth');e.value=document.getElementById('closureYear').value+'-'+(e.value.slice(5,7)||'01');renderClosure();}
 function renderConsumption(){
  yearOptions('consYear');
@@ -105,13 +107,16 @@ function openStat(kind){
 function overviewTotals(rs){return {count:rs.length,liters:rs.reduce((a,r)=>a+Number(r.liters),0),cost:rs.reduce((a,r)=>a+Number(r.total),0)};}
 function renderClosure(){
  const input=document.getElementById('closureMonth'), year=document.getElementById('closureYear'), all=document.getElementById('closureAll').checked, host=document.getElementById('closureChart');
- input.disabled=year.disabled=all;
+ // the closure card follows the dashboard filter: vehicle type, vehicle, and a picked month
+ document.getElementById('closureType').value=document.getElementById('overviewType').value;
+ const om=document.getElementById('overviewMonth').value;if(om&&om!==closureSyncedMonth){closureSyncedMonth=om;input.value=om;}
+ input.disabled=year.disabled=el('closurePrev').disabled=el('closureNext').disabled=all;
  if(!all){renderClosureMonth();return;}
  const selected=input.value||todayISO().slice(0,7), current=todayISO().slice(0,7);
  const dates=records.filter(r=>r.date<=todayISO()).map(r=>r.date.slice(0,7)).sort();
  const months=[]; if(dates.length){let d=new Date(dates[0]+'-01T00:00:00Z');while(d.toISOString().slice(0,7)<=current){months.push(d.toISOString().slice(0,7));d.setUTCMonth(d.getUTCMonth()+1);}}
  const parts=[];for(const m of months.reverse()){input.value=m;renderClosureMonth();parts.push('<section class="closure-month">'+host.innerHTML+'</section>');}
- input.value=selected;syncMonthYear('closureMonth','closureYear');host.innerHTML=parts.join('')||'<p class="muted">Zatím žádné tankování.</p>';
+ input.value=selected;syncMonthYear('closureMonth','closureYear');host.innerHTML=parts.join('')||'<p class="muted">Zatím žádné tankování.</p>';el('closureNext').disabled=el('closurePrev').disabled=true;
 }
 function renderClosureMonth(){
  const input=document.getElementById('closureMonth'),host=document.getElementById('closureChart');
@@ -119,14 +124,15 @@ function renderClosureMonth(){
  syncMonthYear('closureMonth','closureYear'); const m=input.value,lo=Date.parse(m+'-01T00:00:00Z'),hi=Date.UTC(+m.slice(0,4),+m.slice(5,7),1),days=(hi-lo)/86400000;
  const today=Date.parse(todayISO()+"T00:00:00Z"), elapsed=Math.max(0,Math.min(days,(today-lo)/86400000)), future=days-elapsed, finished=today>=hi;
  const labels=['Uzavřeno','Uzavřeno s odhadem','Částečně uzavřeno','Neuzavřeno'],colors=['var(--green)','var(--blue)','var(--amber)','var(--red)'];
- fillVehicleFilter('closureVehicle','closureType');const filter=document.getElementById('closureVehicle');
+ fillVehicleFilter('closureVehicle','closureType');const filter=document.getElementById('closureVehicle'),ov=document.getElementById('overviewVehicle').value;filter.value=[...filter.options].some(o=>o.value===ov)?ov:'';el('closureNext').disabled=m>=todayISO().slice(0,7);
  const descriptions=['HOTOVO – celý měsíc bez odhadovaného rozdělení.','HOTOVO S ODHADEM – celý měsíc pokrytý, část rozdělena mezi měsíce.','ČÁSTEČNĚ HOTOVO – část spotřeby známe, zbytek zatím chybí.','NEHOTOVO – zatím nemáme žádný vypočitatelný interval v měsíci.'];
  const data=vehicles.filter(v=>matchesType(v.plate,"closureType")&&(!filter.value||v.plate===filter.value)).map(v=>{const c=consumption(v.plate,records,m),pct=Math.min(100,100*c.covered/(hi-lo)),status=finished&&pct>=99.999?(c.estimated?1:0):c.average!==null?2:3;return {v,c,pct,status};});
  const counts=labels.map((_,i)=>data.filter(x=>x.status===i).length),closed=counts[0]+counts[1],n=data.length;
- const phase=finished?'Ukončený měsíc':lo>today?'Budoucí měsíc':'Probíhající měsíc';
- host.innerHTML=`<div class="closure-head"><div><b class="closure-title">${monthName(m+'-01')}</b><span class="closure-phase">${phase} · stav k ${dateFmt(todayISO())}</span></div><div class="closure-score"><span class="closure-num">${closed}<small> / ${n}</small></span><span>vozidel uzavřeno · ${n?Math.round(100*closed/n):0} %</span></div></div><div class="closure-stack" aria-hidden="true">${counts.map((k,i)=>k?`<span title="${labels[i]}: ${k}" style="flex:${k};background:${colors[i]}"></span>`:'').join('')}</div><ul class="closure-legend">${['Hotovo','Hotovo s odhadem','Čeká – částečně','Čeká – bez dat'].map((l,i)=>`<li title="${descriptions[i]}"><i style="background:${colors[i]}"></i>${l} <b>${counts[i]}</b></li>`).join('')}</ul><div class="closure-rows">${data.map(({v,c,pct,status})=>`<div class="closure-row"><div class="closure-car"><b>${safeText(v.model)}</b><span>${safeText(v.plate)}</span></div><div class="closure-progress"><div class="closure-status"><i style="background:${colors[status]}"></i>${labels[status]} · ${fmt(pct)} %</div><div class="closure-track"><span style="width:${pct}%;background:${colors[status]}"></span><span class="gap" style="width:${Math.max(0,100*elapsed/days-pct)}%"></span><span class="future" style="width:${100*future/days}%"></span></div></div><div class="closure-rate"><b>${c.average===null?'—':(c.estimated?'≈ ':'')+rateFmt(c.average)+' l/100 km'}</b><span>${fmt(c.covered/86400000)} / ${days} dní${finished?'':` · ${future} dní dosud neuplynulo`}</span></div><div class="closure-km"><span>${fmt(c.km)} km · ${fmt(c.liters)} l</span><span>${status>=2?'Čeká na údaje':'Hotovo'}</span></div></div>`).join('')||'<p class="muted">Žádná vozidla.</p>'}</div><details class="closure-help"><summary>Jak číst graf?</summary><ul>${descriptions.map((d,i)=>`<li><i style="background:${colors[i]}"></i>${d}</li>`).join('')}</ul><p>Šedá část = uplynulé nepokryté dny. Světle šedá = dosud neuplynulé dny (včetně dneška). Dnešek se počítá až po jeho skončení. Další plná nádrž může zpětně uzavřít měsíc. Pokrytí dní není skutečný denní nájezd.</p></details>`;
+ const phase=finished?'Ukončený měsíc':lo>today?'Budoucí měsíc':'Probíhající měsíc', C=2*Math.PI*26, elapsedPct=100*elapsed/days;
+ const ring=(pct,status)=>`<span class="ring" aria-hidden="true"><svg viewBox="0 0 64 64"><circle class="ring-track" cx="32" cy="32" r="26"/><circle class="ring-gap" cx="32" cy="32" r="26" style="--c:${C};--off:${C*(1-elapsedPct/100)}"/><circle class="ring-val" cx="32" cy="32" r="26" style="--c:${C};--off:${C*(1-pct/100)};stroke:${colors[status]}"/></svg><span class="ring-pct">${Math.round(pct)}<small>%</small></span></span>`;
+ host.innerHTML=`<div class="closure-summary"><div class="closure-score"><span class="closure-num">${closed}<small>/${n}</small></span><span>vozidel má měsíc uzavřený · ${n?Math.round(100*closed/n):0} %</span></div><div class="closure-meta"><b class="closure-title">${monthName(m+'-01')}</b><span>${phase} · stav k ${dateFmt(todayISO())}</span></div></div><div class="closure-stack" aria-hidden="true">${counts.map((k,i)=>k?`<span title="${labels[i]}: ${k}" style="flex:${k};background:${colors[i]}"></span>`:'').join('')}</div><ul class="closure-legend">${['Hotovo','Hotovo s odhadem','Čeká – částečně','Čeká – bez dat'].map((l,i)=>`<li title="${descriptions[i]}"><i style="background:${colors[i]}"></i>${l} <b>${counts[i]}</b></li>`).join('')}</ul><div class="closure-tiles">${data.map(({v,c,pct,status})=>`<article class="closure-tile">${ring(pct,status)}<div class="tile-body"><b class="tile-name">${safeText(v.model)}</b><span class="tile-plate">${safeText(v.plate)}</span><span class="tile-status"><i style="background:${colors[status]}"></i>${labels[status]}</span><span class="tile-rate">${c.average===null?'Bez výpočtu':(c.estimated?'≈ ':'')+rateFmt(c.average)+' l/100 km'}</span><span class="tile-days">${fmt(c.covered/86400000)} z ${days} dní pokryto · ${fmt(c.km)} km</span></div></article>`).join('')||'<p class="muted">Žádná vozidla pro zvolený filtr.</p>'}</div><details class="closure-help"><summary>Jak číst kruhy?</summary><ul>${descriptions.map((d,i)=>`<li><i style="background:${colors[i]}"></i>${d}</li>`).join('')}</ul><p>Barevný oblouk = dny pokryté vypočitatelnou spotřebou. Šedý oblouk = uplynulé nepokryté dny. Světlá stopa = dosud neuplynulé dny (včetně dneška). Dnešek se počítá až po jeho skončení. Další plná nádrž může zpětně uzavřít měsíc. Pokrytí dní není skutečný denní nájezd.</p></details>`;
 }
-function renderOverview(){
+function renderOverview(){renderClosure();
  fillVehicleFilter('overviewVehicle','overviewType');
  yearOptions('overviewYear');
  const m=document.getElementById('overviewMonth').value;
@@ -142,10 +148,10 @@ function renderOverview(){
  document.getElementById('overviewMonthly').innerHTML=`<table class="mini-months"><thead><tr><th>Měsíc</th><th>Tankování</th><th>Natankováno</th><th>Náklady</th><th title="Celkové náklady / natankované litry">Průměrná cena PHM</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r.k===m?'selected-month':''}"><td><button class="btn secondary" onclick="document.getElementById('overviewMonth').value='${r.k}';renderOverview()">${monthName(r.k+'-01')}</button></td><td>${r.count}</td><td>${fmt(r.liters)} l</td><td><b>${money(r.cost)}</b></td><td><b>${r.liters>0&&Number.isFinite(r.cost)?(r.cost/r.liters).toLocaleString("cs-CZ",{minimumFractionDigits:2,maximumFractionDigits:2})+" Kč/l":"—"}</b></td></tr>`).join('')}</tbody></table>`;
  document.getElementById("recentRows").innerHTML=overviewScope().filter(r=>!document.getElementById("overviewMonth").value||r.date.slice(0,7)===document.getElementById("overviewMonth").value).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5).map(r=>`<tr><td>${dateFmt(r.date)}</td><td><b>${safeText(r.plate)}</b></td><td>${safeText(r.driver)}</td><td>${fmt(r.liters)} l</td><td>${money(r.total)}</td></tr>`).join("")||'<tr><td colspan="5" class="empty">Zatím žádné záznamy.</td></tr>';
 
- renderClosure();
  applySectionModes();
 }
 function render(){
+ el('todayLabel').textContent=new Date().toLocaleDateString('cs-CZ',{weekday:'long',day:'numeric',month:'long'});
  document.getElementById("date").max=todayISO();
  fillSelects();
  renderConsumption();
@@ -247,4 +253,4 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js');
 let lastCalendarDay=todayISO();setInterval(()=>{if(todayISO()!==lastCalendarDay){lastCalendarDay=todayISO();render();}},30000);
 
 // inline onclick handlers in the markup need these on window (ES modules don't leak globals)
-Object.assign(window, { syncVehicleFilters, openStat, navigateStep, showPage, renderOverview, syncMonthYear, renderClosure, changeClosureYear, renderConsumption, fillSelects, clearHistoryFilters, openDriverForm, openVehicleForm, render, fillVehicleFilter, exportCSV, setSectionMode, editVehicleType, openVehicleHistory });
+Object.assign(window, { stepClosureMonth, syncVehicleFilters, openStat, navigateStep, showPage, renderOverview, syncMonthYear, renderClosure, changeClosureYear, renderConsumption, fillSelects, clearHistoryFilters, openDriverForm, openVehicleForm, render, fillVehicleFilter, exportCSV, setSectionMode, editVehicleType, openVehicleHistory });
