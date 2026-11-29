@@ -76,11 +76,38 @@
   </section>
   <section class="page" id="drivers">
    <div class="welcome"><div><h2>Řidiči</h2><p>Seznam zaměstnanců.</p></div></div>
-   <div class="card"><div class="cardhead"><h3>Seznam řidičů</h3><button class="btn" onclick="addDriver()">＋ Přidat řidiče</button></div><div class="tablewrap"><table><thead><tr><th>Jméno a příjmení</th><th>Stav</th></tr></thead><tbody id="driverRows"></tbody></table></div></div>
+   <div class="card"><div class="cardhead"><h3>Seznam řidičů</h3><button class="btn" onclick="openDriverForm()">＋ Přidat řidiče</button></div><div class="tablewrap"><table><thead><tr><th>Jméno a příjmení</th><th>Telefon</th><th>Řidičský průkaz</th><th>Tankování</th><th>Stav</th><th></th></tr></thead><tbody id="driverRows"></tbody></table></div></div>
   </section>
   <section class="page" id="vehicles">
-   <div class="welcome"><div><h2>Vozidla</h2><p>Spotřeba se aktualizuje mezi potvrzenými plnými nádržemi. Zahrnuje i tankování bez údaje o plné nádrži. Kapacity lze upravit.</p></div><button class="btn" onclick="addVehicle()">＋ Přidat vozidlo</button></div>
+   <div class="welcome"><div><h2>Vozidla</h2><p>Spotřeba se aktualizuje mezi potvrzenými plnými nádržemi. Zahrnuje i tankování bez údaje o plné nádrži. Kapacity lze upravit.</p></div><button class="btn" onclick="openVehicleForm()">＋ Přidat vozidlo</button></div>
    <div class="card"><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:10px"><label>Rok <select id="vehicleYear" onchange="render()"></select></label><label>Typ vozidla <select id="vehicleTypeFilter" onchange="render()"><option value="">Všechny typy</option><option>Autobus</option><option>Kamion</option><option>Osobní automobil</option><option>Dodávka</option><option>Nezařazeno</option></select></label></div><div class="tablewrap"><table><thead><tr><th>SPZ</th><th>Značka / model</th><th>Typ vozidla</th><th>Nádrž</th><th>Průměrná spotřeba</th><th>Poslední interval</th><th>Stav</th><th>Historie</th></tr></thead><tbody id="vehicleRows"></tbody></table></div></div>
+  </section>
+  <section class="page" id="driverForm">
+   <div class="card"><div class="cardhead"><h3 id="driverFormTitle">Nový řidič</h3><span id="drvStats" class="hint"></span></div>
+    <form id="driverEditForm">
+     <div class="formgrid">
+      <div class="field"><label for="drvName">Jméno a příjmení *</label><input id="drvName" required maxlength="100" autocomplete="off"></div>
+      <div class="field"><label for="drvPhone">Telefon (nepovinné)</label><input id="drvPhone" type="tel" maxlength="30" placeholder="Např. +420 777 123 456" autocomplete="off"></div>
+      <div class="field"><label for="drvLicense">Číslo řidičského průkazu (nepovinné)</label><input id="drvLicense" maxlength="30" autocomplete="off"></div>
+      <div class="field"><span class="field-label">Stav</span><label class="check"><input id="drvActive" type="checkbox" checked> Aktivní – lze vybrat u nového tankování</label></div>
+      <div class="field span2"><label for="drvNote">Poznámka (nepovinné)</label><input id="drvNote" maxlength="200" autocomplete="off"></div>
+     </div>
+     <div class="formactions"><button type="button" class="btn danger" id="drvDelete" hidden>Smazat řidiče</button><button type="button" class="btn secondary" onclick="showPage('drivers')">Zrušit</button><button type="submit" class="btn">Uložit řidiče</button></div>
+    </form>
+   </div>
+  </section>
+  <section class="page" id="vehicleForm">
+   <div class="card"><div class="cardhead"><h3 id="vehicleFormTitle">Nové vozidlo</h3></div>
+    <form id="vehicleEditForm">
+     <div class="formgrid">
+      <div class="field"><label for="vehPlate">SPZ *</label><input id="vehPlate" required maxlength="12" autocomplete="off" placeholder="Např. 1AB 2345"><span id="vehPlateHint" class="hint" hidden>SPZ nelze změnit – odkazují na ni záznamy tankování.</span></div>
+      <div class="field"><label for="vehModel">Značka a model (nepovinné)</label><input id="vehModel" maxlength="60" autocomplete="off" placeholder="Např. Ford Transit"></div>
+      <div class="field"><label for="vehType">Typ vozidla</label><select id="vehType"><option>Autobus</option><option>Kamion</option><option>Osobní automobil</option><option>Dodávka</option><option>Nezařazeno</option></select></div>
+      <div class="field"><label for="vehCapacity">Objem nádrže v litrech (nepovinné)</label><input id="vehCapacity" type="number" min="1" step="0.1" placeholder="Např. 80"></div>
+     </div>
+     <div class="formactions"><button type="button" class="btn secondary" onclick="showPage('vehicles')">Zrušit</button><button type="submit" class="btn">Uložit vozidlo</button></div>
+    </form>
+   </div>
   </section>
   <section class="page" id="export">
    <div class="welcome"><div><h2>Export dat</h2><p>Stáhněte evidenci pro další zpracování.</p></div></div>
