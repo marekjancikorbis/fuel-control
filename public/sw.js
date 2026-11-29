@@ -1,7 +1,7 @@
 // App-shell cache: network-first for the page, cache-first for hashed build files and OCR files.
 // Firestore keeps its own offline cache, so data is not handled here.
 // v2: drops caches from v1, which could hold an HTML page saved under a .js URL
-const CACHE = 'fuelcontrol-v2';
+const CACHE = 'fuelcontrol-v3'; // v3: new app icons
 
 self.addEventListener('install', e => {
     e.waitUntil(caches.open(CACHE).then(c => c.addAll(['/', '/manifest.webmanifest', '/icons/icon-192.png'])));

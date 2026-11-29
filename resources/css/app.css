@@ -304,6 +304,9 @@ td .btn{min-height:36px;padding:6px 14px;margin-left:6px}
 .header-brand .brandmark{width:34px;height:34px;border-radius:10px}
 .header-brand .brandmark .ico{width:19px;height:19px}
 .crumb{display:block;font-size:.75rem;font-weight:500;color:var(--muted);line-height:1.2}
+.install{color:var(--navy);font-weight:600}
+.ios-install{max-width:420px}
+.ios-install .btn{width:100%;margin-top:16px}
 .today{font-size:.875rem;color:var(--muted);padding-right:10px;margin-right:4px;border-right:1px solid var(--line);white-space:nowrap}
 .today::first-letter{text-transform:uppercase}
 
@@ -418,6 +421,8 @@ td .btn{min-height:36px;padding:6px 14px;margin-left:6px}
   .header-brand{display:flex}
   .nav-arrows,.company-heading,.today{display:none}
   .signout span{display:none}
+  .install span{display:none}
+  .install{padding:8px 10px}
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .stats .card{padding:16px}
   .formgrid{grid-template-columns:1fr}

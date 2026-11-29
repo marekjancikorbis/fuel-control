@@ -246,6 +246,12 @@ watchData({
  onData:d=>{drivers=normalizeDrivers(d.drivers);vehicles=normalizeVehicles(d.vehicles);records=d.records.filter(r=>/^\d{4}-\d{2}-\d{2}$/.test(r.date));render();}
 });
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js');
+// "Přidat na plochu": Chrome/Edge/Android offer a real install prompt; iPhone Safari has none, so show the steps instead.
+{const btn=el('installBtn'),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);let deferred;
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;btn.hidden=false;});
+ addEventListener('appinstalled',()=>{btn.hidden=true;toast('Aplikace je na ploše.');});
+ if(ios&&!standalone)btn.hidden=false;
+ btn.onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;btn.hidden=true;}else if(ios)el('iosInstall').showModal();};}
 // Installed app (PWA) only: no pinch or double-tap zoom. The website in a normal browser keeps zoom for accessibility.
 if(matchMedia('(display-mode: standalone)').matches||navigator.standalone){document.querySelector('meta[name=viewport]').content='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no';document.documentElement.classList.add('standalone');addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});}
 let lastCalendarDay=todayISO();setInterval(()=>{if(todayISO()!==lastCalendarDay){lastCalendarDay=todayISO();render();}},30000);

@@ -2,10 +2,13 @@
 <html lang="cs">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#173b5e">
+<meta name="theme-color" content="#18222e">
 <title>JANCIK transport | FuelControl</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<meta name="apple-mobile-web-app-title" content="FuelControl">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="mobile-web-app-capable" content="yes">
 @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -45,7 +48,7 @@
  </nav>
 </aside>
 <main>
- <header class="topbar"><div class="nav-heading"><div class="header-brand"><span class="brandmark"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M7 8h4M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg></span><span>JANCIK <b>transport</b></span></div><div class="nav-arrows"><button type="button" id="navBack" onclick="navigateStep(-1)" title="Zpět" aria-label="Zpět" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><button type="button" id="navForward" onclick="navigateStep(1)" title="Vpřed" aria-label="Vpřed" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button></div><div class="company-heading"><span class="crumb">FuelControl</span><h1 id="pageTitle">Přehled</h1></div></div><div class="top-right"><span class="today" id="todayLabel"></span><div class="userpill"><div class="avatar" id="userInitial" aria-hidden="true"></div><span id="userName"></span></div><button type="button" id="signOutBtn" class="btn ghost signout" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg><span>Odhlásit</span></button></div></header>
+ <header class="topbar"><div class="nav-heading"><div class="header-brand"><span class="brandmark"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M7 8h4M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg></span><span>JANCIK <b>transport</b></span></div><div class="nav-arrows"><button type="button" id="navBack" onclick="navigateStep(-1)" title="Zpět" aria-label="Zpět" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><button type="button" id="navForward" onclick="navigateStep(1)" title="Vpřed" aria-label="Vpřed" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button></div><div class="company-heading"><span class="crumb">FuelControl</span><h1 id="pageTitle">Přehled</h1></div></div><div class="top-right"><button type="button" id="installBtn" class="btn ghost install" hidden aria-label="Přidat aplikaci na plochu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Přidat na plochu</span></button><span class="today" id="todayLabel"></span><div class="userpill"><div class="avatar" id="userInitial" aria-hidden="true"></div><span id="userName"></span></div><button type="button" id="signOutBtn" class="btn ghost signout" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg><span>Odhlásit</span></button></div></header>
  <div class="content">
   <section class="page active" id="dashboard">
    <div class="welcome"><div><h2>Přehled</h2><p>Souhrn tankování, nákladů a spotřeby vozového parku.</p></div><button class="btn" onclick="showPage('new')"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Přidat tankování</span></button></div>
@@ -143,7 +146,7 @@
   </section>
  </div>
 </main>
-</div><div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div><dialog id="iosInstall" class="stat-detail ios-install"><h2>Přidat na plochu</h2><ol class="auth-steps"><li>Dole v Safari klepněte na <b>Sdílet</b> (čtverec se šipkou nahoru).</li><li>Zvolte <b>Přidat na plochu</b>.</li><li>Potvrďte <b>Přidat</b>. Ikona FuelControl se objeví na ploše.</li></ol><button type="button" class="btn" onclick="this.closest('dialog').close()">Rozumím</button></dialog><div class="toast" id="toast" role="status" aria-live="polite"></div>
 @endverbatim
 </body>
 </html>
