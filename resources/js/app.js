@@ -1,4 +1,4 @@
-import { watchData, saveFleet, saveRecord } from './db.js';
+import { watchData, saveFleet, saveRecord, removeRecord } from './db.js';
 import { createWorker } from 'tesseract.js';
 
 
@@ -154,7 +154,7 @@ function render(){
  fillSelects();
  renderConsumption();
  renderOverview();
- const row=r=>`<tr><td>${dateFmt(r.date)}</td><td><b>${safeText(r.plate)}</b></td><td>${safeText(r.driver)}</td><td>${fmt(r.liters)} l</td><td>${fmt(r.km)} km</td><td>${r.full==="Ano"||r.full==="Ne"?r.full:"Neuvedeno"}</td><td>${money(r.total/r.liters)}</td><td>${money(r.total)}</td><td><span class="tag ${r.uta==="Ano"?"":"no"}">${safeText(r.uta)}</span></td><td>${safeText(r.country)}</td><td>${safeText(r.station||"Neuvedeno")}</td><td>${safeText(r.note||"—")}</td></tr>`;
+ const row=r=>`<tr><td>${dateFmt(r.date)}</td><td><b>${safeText(r.plate)}</b></td><td>${safeText(r.driver)}</td><td>${fmt(r.liters)} l</td><td>${fmt(r.km)} km</td><td>${r.full==="Ano"||r.full==="Ne"?r.full:"Neuvedeno"}</td><td>${money(r.total/r.liters)}</td><td>${money(r.total)}</td><td><span class="tag ${r.uta==="Ano"?"":"no"}">${safeText(r.uta)}</span></td><td>${safeText(r.country)}</td><td>${safeText(r.station||"Neuvedeno")}</td><td>${safeText(r.note||"—")}</td><td><button type="button" class="btn danger" onclick="deleteFueling(${Number(r.id)})">Smazat</button></td></tr>`;
 
  const q=(document.getElementById("search")?.value||"").toLocaleLowerCase("cs"),m=document.getElementById("monthFilter")?.value||"";
  const hf=id=>document.getElementById(id).value;
@@ -162,7 +162,7 @@ function render(){
  const match=(value,filter)=>!filter||(filter==='unknown'?!['Ano','Ne'].includes(value):value===filter);
  let filtered=records.filter(r=>r.date<=todayISO()&&(!hf('historyYear')||r.date.startsWith(hf('historyYear')+'-'))&&matchesType(r.plate,'historyType')&&match(r.plate,hf('historyVehicle'))&&match(r.driver,hf('historyDriver'))&&match(r.full,hf('historyFull'))&&match(r.uta,hf('historyUta'))&&match(r.country,hf('historyCountry'))&&(!q||(r.plate+" "+r.driver).toLocaleLowerCase("cs").includes(q))&&(!m||r.date.slice(0,7)===m)).sort((a,b)=>b.date.localeCompare(a.date));
  const ht=overviewTotals(filtered);document.getElementById('historyTotals').innerHTML=`<div class="hint">Celkové náklady podle filtrů</div><div class="stat-value">${money(ht.cost)}</div><div class="hint">${ht.count} tankování · ${fmt(ht.liters)} l</div>`;
- document.getElementById("historyRows").innerHTML=filtered.map(row).join("")||'<tr><td colspan="12" class="empty">Žádné záznamy neodpovídají filtru.</td></tr>';
+ document.getElementById("historyRows").innerHTML=filtered.map(row).join("")||'<tr><td colspan="13" class="empty">Žádné záznamy neodpovídají filtru.</td></tr>';
  let months=[...new Set([...records.map(r=>r.date.slice(0,7)),...(m?[m]:[])])].sort().reverse();let mf=document.getElementById("monthFilter"),old=mf.value;mf.innerHTML='<option value="">Všechny měsíce</option>'+months.map(x=>`<option value="${x}">${monthName(x+"-01")}</option>`).join("");mf.value=old;
  document.getElementById("driverRows").innerHTML=drivers.length?drivers.map((d,i)=>`<tr><td><b>${safeText(d.name)}</b></td><td>${safeText(d.phone||"—")}</td><td>${safeText(d.license||"—")}</td><td>${records.filter(r=>r.driver===d.name).length}</td><td><span class="tag ${d.active?"":"no"}">${d.active?"Aktivní":"Neaktivní"}</span></td><td><button class="btn secondary" onclick="openDriverForm(${i})">Upravit</button></td></tr>`).join(""):'<tr><td colspan="6" class="muted">Zatím žádní řidiči. Přidejte prvního tlačítkem nahoře.</td></tr>';
  yearOptions("vehicleYear");yearOptions("exportYear");fillVehicleFilter("exportVehicle","exportType");
@@ -236,6 +236,9 @@ el("vehicleEditForm").addEventListener("submit",e=>{e.preventDefault();
  const v={plate,name:el("vehName").value.trim(),model:el("vehModel").value.trim()||"Neuvedeno",type:el("vehType").value,capacity};
  if(editingVehicle<0)vehicles.push(v);else vehicles[editingVehicle]=v;
  save();toast(editingVehicle<0?"Vozidlo přidáno.":"Vozidlo uloženo.");showPage("vehicles");});
+function deleteFueling(id){const r=records.find(x=>x.id===id);if(!r)return;
+ if(!confirm("Smazat tankování "+r.plate+" z "+dateFmt(r.date)+" ("+fmt(r.liters)+" l, "+money(r.total)+")? Tuto akci nelze vrátit."))return;
+ records=records.filter(x=>x.id!==id);removeRecord(id);render();toast("Tankování smazáno.");}
 document.getElementById("fuelForm").addEventListener("submit",e=>{e.preventDefault();let r={id:Date.now(),plate:car.value,driver:driver.value,date:date.value,liters:Number(liters.value),km:Number(km.value),full:full.value,total:Number(total.value),uta:uta.value,country:country.value,station:el("station").value.trim(),note:note.value};if(!r.date||r.date>todayISO()){toast("Datum tankování nesmí být v budoucnosti.");return}if(!vehicles.some(v=>v.plate===r.plate)){toast("SPZ není v seznamu vozidel.");return}if(!drivers.some(d=>d.name===r.driver&&d.active)){toast("Řidič není v seznamu aktivních řidičů.");return}const v=vehicles.find(v=>v.plate===r.plate);if(v.capacity&&r.liters>v.capacity&&!confirm("Natankované množství překračuje objem nádrže. Přesto uložit?"))return;if(records.some(x=>x.plate===r.plate&&x.date===r.date&&x.km===r.km&&x.liters===r.liters&&x.total===r.total)&&!confirm("Možná duplicitní účtenka. Přesto uložit?"))return;records.push(r);saveRecord(r);e.target.reset();resetScan();document.getElementById("fileName").textContent="";document.getElementById("unitPrice").value="";toast("Tankování bylo uloženo.");showPage("history")});
 function exportCSV(){let headers=["SPZ","Typ vozidla","Jméno řidiče","Datum","Litry","Stav km","Plná nádrž","Celková cena Kč","Cena za litr Kč","Měsíc","UTA karta","Stát","Místo tankování","Poznámka"];let rows=records.filter(r=>r.date<=todayISO()&&matchesType(r.plate,"exportType")&&(!document.getElementById("exportVehicle").value||r.plate===document.getElementById("exportVehicle").value)&&(!document.getElementById("exportYear").value||r.date.startsWith(document.getElementById("exportYear").value+"-"))).map(r=>[r.plate,typeOf(r.plate),r.driver,r.date,r.liters,r.km,r.full,r.total,(r.total/r.liters).toFixed(2),monthName(r.date),r.uta,r.country,r.station||"",r.note||""]);let csv=[headers,...rows].map(a=>a.map(v=>'"'+String(v??"").replaceAll('"','""')+'"').join(";")).join("\r\n");let blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="fuelcontrol-evidence.csv";a.click();URL.revokeObjectURL(url);toast("CSV export připraven.")}
 // date default today
@@ -262,4 +265,4 @@ if(matchMedia('(display-mode: standalone)').matches||navigator.standalone){docum
 let lastCalendarDay=todayISO();setInterval(()=>{if(todayISO()!==lastCalendarDay){lastCalendarDay=todayISO();render();}},30000);
 
 // inline onclick handlers in the markup need these on window (ES modules don't leak globals)
-Object.assign(window, { stepClosureMonth, syncVehicleFilters, openStat, navigateStep, showPage, renderOverview, syncMonthYear, renderClosure, changeClosureYear, renderConsumption, fillSelects, clearHistoryFilters, openDriverForm, openVehicleForm, render, fillVehicleFilter, exportCSV, setSectionMode, editVehicleType, openVehicleHistory });
+Object.assign(window, { deleteFueling, stepClosureMonth, syncVehicleFilters, openStat, navigateStep, showPage, renderOverview, syncMonthYear, renderClosure, changeClosureYear, renderConsumption, fillSelects, clearHistoryFilters, openDriverForm, openVehicleForm, render, fillVehicleFilter, exportCSV, setSectionMode, editVehicleType, openVehicleHistory });
