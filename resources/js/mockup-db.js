@@ -645,6 +645,7 @@ let records = seedRecords.map(r => ({ ...r }));
 let notify = () => {};
 export const saveFleet = d => { Object.assign(fleet, JSON.parse(JSON.stringify(d))); return Promise.resolve(); };
 export const saveRecord = r => { records = [...records.filter(x => x.id !== r.id), { ...r }]; notify(); return Promise.resolve(); };
+export const removeRecord = id => { records = records.filter(x => x.id !== id); notify(); return Promise.resolve(); };
 export function watchData({ onData }) {
     document.getElementById('authGate').hidden = true;
     document.getElementById('userName').textContent = 'Ukázkový uživatel';

@@ -1,6 +1,6 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, onSnapshot, setDoc, writeBatch } from 'firebase/firestore';
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, onSnapshot, setDoc, deleteDoc, writeBatch } from 'firebase/firestore';
 
 // Public web config (not a secret); access is enforced by firestore.rules.
 const app = initializeApp({
@@ -28,6 +28,7 @@ function fail(e) {
 
 export const saveFleet = ({ drivers, vehicles }) => setDoc(fleetRef, { drivers, vehicles }).catch(fail);
 export const saveRecord = r => setDoc(doc(db, 'records', String(r.id)), r).catch(fail);
+export const removeRecord = id => deleteDoc(doc(db, 'records', String(id))).catch(fail);
 
 async function seed({ drivers, vehicles, records }) {
     // Firestore batches are capped at 500 writes.
